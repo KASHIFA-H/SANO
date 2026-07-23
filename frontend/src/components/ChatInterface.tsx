@@ -25,9 +25,14 @@ export function ChatInterface({ messages = [], loading, onSendMessage }: ChatInt
   }
 
   return (
-    <div className="flex flex-col h-full bg-gradient-to-b from-burgundy-50 to-white rounded-2xl overflow-hidden shadow-burgundy-lg">
+    <div className="flex flex-col h-full bg-gradient-to-b from-burgundy-50 to-white rounded-2xl overflow-hidden shadow-burgundy-lg relative">
+      {/* Background Logo Watermark */}
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-25">
+        <img src="/ai-bg.png" alt="AI Background" className="w-full h-full object-cover" />
+      </div>
+
       {/* Messages Container */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-4">
+      <div className="flex-1 overflow-y-auto p-6 space-y-4 relative z-10">
         {messages.length === 0 ? (
           <div className="flex items-center justify-center h-full">
             <div className="text-center">
