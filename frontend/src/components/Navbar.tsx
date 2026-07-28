@@ -26,13 +26,15 @@ export function Navbar() {
               Home
             </Link>
             {user && (
-              <Link to="/chat" className="text-gray-700 hover:text-burgundy-600 transition-smooth font-medium">
-                Chat
-              </Link>
+              <>
+                <Link to="/chat" className="text-gray-700 hover:text-burgundy-600 transition-smooth font-medium">
+                  Chat
+                </Link>
+                <Link to="/websites" className="text-gray-700 hover:text-burgundy-600 transition-smooth font-medium">
+                  Websites
+                </Link>
+              </>
             )}
-            <Link to="/dashboard" className="text-gray-700 hover:text-burgundy-600 transition-smooth font-medium">
-              Dashboard
-            </Link>
             <Link to="/about" className="text-gray-700 hover:text-burgundy-600 transition-smooth font-medium">
               About
             </Link>
@@ -45,7 +47,9 @@ export function Navbar() {
             <div className="flex items-center space-x-3">
               {user ? (
                 <>
-                  <span className="text-gray-600 mr-4 text-sm font-medium">{user.email}</span>
+                  <Link to="/accounts" className="text-gray-600 hover:text-burgundy-600 transition-smooth mr-4 text-sm font-medium cursor-pointer">
+                    {user.email}
+                  </Link>
                   <button onClick={logout} className="text-gray-700 hover:text-burgundy-600 transition-smooth font-medium">
                     Sign Out
                   </button>
@@ -84,19 +88,21 @@ export function Navbar() {
               Home
             </Link>
             {user && (
-              <Link
-                to="/chat"
-                className="block px-4 py-2 text-gray-700 hover:text-burgundy-600 transition-smooth font-medium"
-              >
-                Chat
-              </Link>
+              <>
+                <Link
+                  to="/chat"
+                  className="block px-4 py-2 text-gray-700 hover:text-burgundy-600 transition-smooth font-medium"
+                >
+                  Chat
+                </Link>
+                <Link
+                  to="/websites"
+                  className="block px-4 py-2 text-gray-700 hover:text-burgundy-600 transition-smooth font-medium"
+                >
+                  Websites
+                </Link>
+              </>
             )}
-            <Link
-              to="/dashboard"
-              className="block px-4 py-2 text-gray-700 hover:text-burgundy-600 transition-smooth font-medium"
-            >
-              Dashboard
-            </Link>
             <Link
               to="/about"
               className="block px-4 py-2 text-gray-700 hover:text-burgundy-600 transition-smooth font-medium"
@@ -117,7 +123,9 @@ export function Navbar() {
             </Link>
             {user ? (
               <>
-                <span className="block px-4 py-2 text-gray-600 text-sm font-medium border-b border-gray-100">{user.email}</span>
+                <Link to="/accounts" className="block px-4 py-2 text-gray-600 hover:text-burgundy-600 transition-smooth text-sm font-medium border-b border-gray-100">
+                  {user.email}
+                </Link>
                 <button onClick={logout} className="w-full text-left block px-4 py-2 text-gray-700 hover:text-burgundy-600 transition-smooth font-medium">
                   Sign Out
                 </button>

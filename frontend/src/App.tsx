@@ -3,10 +3,12 @@ import { Navbar } from './components/Navbar'
 import { ChatWidget } from './components/ChatWidget'
 import { Home } from './pages/Home'
 import { Chat } from './pages/Chat'
-import { Dashboard } from './pages/Dashboard'
 import { Splash } from './pages/Splash'
 import { Login } from './pages/Login'
 import { Signup } from './pages/Signup'
+import { Accounts } from './pages/Accounts'
+import { Websites } from './pages/Websites'
+import { LiveAnalytics } from './pages/LiveAnalytics'
 
 import { Contact } from './pages/Contact'
 import { About } from './pages/About'
@@ -57,7 +59,9 @@ function App() {
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
               <Route path="/chat" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
-              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/accounts" element={<ProtectedRoute><Accounts /></ProtectedRoute>} />
+              <Route path="/websites" element={<ProtectedRoute><Websites /></ProtectedRoute>} />
+              <Route path="/analytics/:websiteId" element={<ProtectedRoute><LiveAnalytics /></ProtectedRoute>} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/about" element={<About />} />
               <Route path="/features" element={<Features />} />

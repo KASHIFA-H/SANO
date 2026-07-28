@@ -20,13 +20,17 @@ export function Login() {
     setLoading(true)
     setError('')
     try {
-      const response = await authService.login({ email, password })
+      const response = await authService.login({ username: email, password })
       if (response.data.success) {
-        login(response.data.user)
+        const { tokens, user } = response.data.data
+        localStorage.setItem('auth_token', tokens.access_token)
+        login(user)
         navigate('/chat')
+      } else {
+        setError(response.data.message || 'Failed to login')
       }
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Failed to login')
+      setError(err.response?.data?.error?.message || err.response?.data?.error || 'Failed to login')
     } finally {
       setLoading(false)
     }

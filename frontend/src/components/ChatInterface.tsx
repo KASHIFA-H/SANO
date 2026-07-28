@@ -26,9 +26,14 @@ export function ChatInterface({ messages = [], loading, onSendMessage }: ChatInt
 
   return (
     <div className="flex flex-col h-full bg-gradient-to-b from-burgundy-50 to-white rounded-2xl overflow-hidden shadow-burgundy-lg relative">
-      {/* Background Logo Watermark */}
+      {/* Background Layer: High-tech AI background */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-25">
         <img src="/ai-bg.png" alt="AI Background" className="w-full h-full object-cover" />
+      </div>
+
+      {/* Background Layer: SANO Logo Watermark */}
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.08]">
+        <img src="/sano-logo.png" alt="SANO Watermark" className="w-2/3 max-w-md object-contain" />
       </div>
 
       {/* Messages Container */}

@@ -15,6 +15,8 @@ from app.modules.intent.router.intent_router import router as intent_router
 from app.modules.reasoning.router.resolution_router import router as resolution_router
 from app.modules.notifications.router.notifications_router import router as notifications_router
 from app.modules.analytics.router.analytics_router import router as analytics_router
+from app.modules.websites.router.websites_router import router as websites_router
+from app.api.v1.behavior_routes import router as behavior_router
 
 router = APIRouter()
 
@@ -29,3 +31,5 @@ router.include_router(intent_router,         prefix="/intent",        tags=["Sha
 router.include_router(resolution_router,     prefix="/resolution",    tags=["Zero-Query Resolution"])
 router.include_router(notifications_router,  prefix="/notifications", tags=["Notifications"])
 router.include_router(analytics_router,      prefix="/analytics",     tags=["Admin Analytics"])
+router.include_router(websites_router,       prefix="/websites",      tags=["Client Websites"])
+router.include_router(behavior_router,       prefix="",               tags=["Behavior & Chatbot"])

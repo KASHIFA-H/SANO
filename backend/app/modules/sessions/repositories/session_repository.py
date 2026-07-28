@@ -72,6 +72,10 @@ class SessionRepository:
         self._db.add(session)
         return session
 
+    async def delete(self, session: Session) -> None:
+        await self._db.delete(session)
+        await self._db.flush()
+
     # -------------------------------------------------------
     # Messages
     # -------------------------------------------------------

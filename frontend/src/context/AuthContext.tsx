@@ -8,6 +8,7 @@ export interface User {
 
 interface AuthContextType {
   user: User | null
+  isLoading: boolean
   login: (user: User) => void
   logout: () => void
 }
@@ -19,6 +20,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const savedUser = localStorage.getItem('sano_user')
     return savedUser ? JSON.parse(savedUser) : null
   })
+  // Start as loading only if we have a token but need to verify
+  const [isLoading, setIsLoading] = useState(true)
 
   const login = (userData: User) => {
     setUser(userData)
@@ -28,15 +31,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = async () => {
     setUser(null)
     localStorage.removeItem('sano_user')
+    localStorage.removeItem('auth_token')
     await supabase.auth.signOut()
   }
 
   useEffect(() => {
-    // Check active session on load
+    // Check active Supabase session on load
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user) {
         login({ id: session.user.id, email: session.user.email || '' })
       }
+      // Auth check is done — whether or not there's a supabase session,
+      // if sano_user is already in localStorage, the user is considered logged in
+      setIsLoading(false)
     })
 
     // Listen for auth changes (like returning from OAuth redirect)
@@ -44,8 +51,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (session?.user) {
         login({ id: session.user.id, email: session.user.email || '' })
       } else {
-        setUser(null)
-        localStorage.removeItem('sano_user')
+        // Only wipe the user if there is no SANO backend token
+        if (!localStorage.getItem('auth_token')) {
+          setUser(null)
+          localStorage.removeItem('sano_user')
+        }
       }
     })
 
@@ -53,7 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, login, logout }}>
       {children}
     </AuthContext.Provider>
   )

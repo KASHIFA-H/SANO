@@ -2,8 +2,11 @@ import { Zap, Brain, MessageSquare, BarChart3, Sparkles, Flame, Shield, Zap as Z
 import { Link } from 'react-router-dom'
 import { Logo } from '../components/Logo'
 import { AnimatedFlipCard } from '../components/AnimatedFlipCard'
+import { useAuth } from '../context/AuthContext'
 
 export function Home() {
+  const { user } = useAuth()
+  
   return (
     <div className="w-full overflow-hidden">
       {/* Hero Section */}
@@ -57,9 +60,7 @@ export function Home() {
             ></div>
           ))}
 
-          {/* Flowing Ribbons */}
-          <div className="absolute top-1/4 -left-20 w-[120%] h-4 bg-gradient-to-r from-transparent via-burgundy-300 to-transparent opacity-20 rotate-[15deg] animate-flow-ribbon pointer-events-none"></div>
-          <div className="absolute top-2/3 -left-20 w-[120%] h-8 bg-gradient-to-r from-transparent via-burgundy-400 to-transparent opacity-10 rotate-[-10deg] animate-flow-ribbon animation-delay-2000 pointer-events-none"></div>
+          {/* Removed Flowing Ribbons as per request */}
 
           {/* Blobs */}
           <div className="absolute top-20 left-10 w-96 h-96 bg-burgundy-300 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-blob pointer-events-none"></div>
@@ -87,12 +88,22 @@ export function Home() {
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
-              <Link to="/signup" className="btn-burgundy px-8 py-4 text-lg font-semibold">
-                Start Free Trial
-              </Link>
-              <Link to="/login" className="btn-burgundy-outline px-8 py-4 text-lg font-semibold">
-                Sign In
-              </Link>
+              {user ? (
+                <>
+                  <Link to="/chat" className="btn-burgundy px-8 py-4 text-lg font-semibold">
+                    Start Chatting
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link to="/signup" className="btn-burgundy px-8 py-4 text-lg font-semibold">
+                    Start Free Trial
+                  </Link>
+                  <Link to="/login" className="btn-burgundy-outline px-8 py-4 text-lg font-semibold">
+                    Sign In
+                  </Link>
+                </>
+              )}
             </div>
 
             <div className="flex items-center space-x-6 text-sm text-gray-600">
@@ -148,8 +159,23 @@ export function Home() {
       </section>
 
       {/* Features Showcase */}
-      <section className="py-24 px-4 bg-gradient-to-b from-white to-burgundy-50">
-        <div className="max-w-7xl mx-auto">
+      <section className="relative py-24 px-4 bg-gradient-to-b from-white to-burgundy-50 overflow-hidden">
+        {/* Abstract Background Animation */}
+        <div className="absolute inset-0 pointer-events-none opacity-50">
+          <div className="absolute -top-40 -right-40 w-[800px] h-[800px] bg-burgundy-200 rounded-full mix-blend-multiply filter blur-[100px] opacity-40 animate-blob"></div>
+          <div className="absolute -bottom-40 -left-40 w-[600px] h-[600px] bg-burgundy-300 rounded-full mix-blend-multiply filter blur-[120px] opacity-30 animate-blob animation-delay-4000"></div>
+          <svg className="absolute inset-0 w-full h-full opacity-40" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="hexagons" width="50" height="86.6" patternUnits="userSpaceOnUse" patternTransform="scale(0.5)">
+                <path d="M25 0 L50 14.4 L50 43.3 L25 57.7 L0 43.3 L0 14.4 Z" fill="none" stroke="#d9438b" strokeWidth="1" opacity="0.6" />
+                <path d="M25 86.6 L50 72.2 L50 43.3 L25 57.7 L0 43.3 L0 72.2 Z" fill="none" stroke="#d9438b" strokeWidth="1" opacity="0.6" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#hexagons)" className="animate-pulse" />
+          </svg>
+        </div>
+
+        <div className="relative z-10 max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
               Powerful Features
@@ -183,8 +209,23 @@ export function Home() {
       </section>
 
       {/* Live Chat Demo Section */}
-      <section className="py-24 px-4 bg-white">
-        <div className="max-w-6xl mx-auto">
+      <section className="relative py-24 px-4 bg-white overflow-hidden">
+        {/* Abstract Background Animation */}
+        <div className="absolute inset-0 pointer-events-none opacity-50">
+          <div className="absolute top-1/4 left-10 w-[600px] h-[600px] bg-burgundy-100 rounded-full mix-blend-multiply filter blur-[100px] opacity-60 animate-blob"></div>
+          <div className="absolute bottom-1/4 right-10 w-[500px] h-[500px] bg-burgundy-200 rounded-full mix-blend-multiply filter blur-[80px] opacity-50 animate-blob animation-delay-2000"></div>
+          
+          <svg className="absolute inset-0 w-full h-full opacity-40" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="plus-grid" width="60" height="60" patternUnits="userSpaceOnUse">
+                <path d="M 30 25 L 30 35 M 25 30 L 35 30" fill="none" stroke="#d9438b" strokeWidth="2" opacity="0.4" className="animate-pulse" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#plus-grid)" />
+          </svg>
+        </div>
+        
+        <div className="relative z-10 max-w-6xl mx-auto">
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
               <h2 className="text-4xl font-bold text-gray-900 mb-6">
@@ -237,8 +278,23 @@ export function Home() {
 
 
       {/* How It Works Section */}
-      <section className="py-24 px-4 bg-white">
-        <div className="max-w-6xl mx-auto">
+      <section className="relative py-24 px-4 bg-white overflow-hidden">
+        {/* Abstract Background Animation */}
+        <div className="absolute inset-0 pointer-events-none opacity-80">
+          <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-burgundy-300 rounded-full mix-blend-multiply filter blur-[80px] opacity-70 animate-blob animation-delay-2000"></div>
+          <div className="absolute bottom-0 left-1/4 w-[400px] h-[400px] bg-burgundy-400 rounded-full mix-blend-multiply filter blur-[100px] opacity-60 animate-blob"></div>
+          
+          <svg className="absolute inset-0 w-full h-full opacity-50" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="2" fill="#9f1239" opacity="0.8" className="animate-pulse" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#dots)" />
+          </svg>
+        </div>
+
+        <div className="relative z-10 max-w-6xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold text-gray-900 mb-4">How SANO Works</h2>
             <p className="text-xl text-gray-600">Intelligent customer support orchestration at every step</p>
@@ -271,12 +327,22 @@ export function Home() {
             Join thousands of professionals using SANO for smarter, more meaningful interactions
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/signup" className="inline-block bg-white text-burgundy-600 font-semibold px-8 py-3 rounded-lg hover:bg-burgundy-50 transition-smooth">
-              Start Free Trial
-            </Link>
-            <Link to="/login" className="inline-block border-2 border-white text-white font-semibold px-8 py-3 rounded-lg hover:bg-white/10 transition-smooth">
-              Sign In
-            </Link>
+            {user ? (
+              <>
+                <Link to="/chat" className="inline-block bg-white text-burgundy-600 font-semibold px-8 py-3 rounded-lg hover:bg-burgundy-50 transition-smooth">
+                  Start Chatting
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link to="/signup" className="inline-block bg-white text-burgundy-600 font-semibold px-8 py-3 rounded-lg hover:bg-burgundy-50 transition-smooth">
+                  Start Free Trial
+                </Link>
+                <Link to="/login" className="inline-block border-2 border-white text-white font-semibold px-8 py-3 rounded-lg hover:bg-white/10 transition-smooth">
+                  Sign In
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </section>

@@ -145,6 +145,32 @@ async def update_session(
 
 
 # -------------------------------------------------------
+# DELETE /{session_id} — delete session
+# -------------------------------------------------------
+
+@router.delete(
+    "/{session_id}",
+    response_model=SANOResponse[dict],
+    summary="Delete a session",
+    tags=["Sessions"],
+)
+async def delete_session(
+    session_id: uuid.UUID,
+    request: Request,
+    current_user=Depends(require_any_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    svc = SessionService(db)
+    # Just call a delete method (we will implement it next)
+    await svc.delete_session(session_id, current_user)
+    return SANOResponse.ok(
+        data={"deleted": True},
+        message="Session deleted.",
+        request_id=getattr(request.state, "request_id", None),
+    )
+
+
+# -------------------------------------------------------
 # POST /{session_id}/close — close session
 # -------------------------------------------------------
 

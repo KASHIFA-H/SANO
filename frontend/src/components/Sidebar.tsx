@@ -1,4 +1,5 @@
-import { Plus, Trash2, MessageSquare } from 'lucide-react'
+import { Plus, Trash2, MessageSquare, Settings } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { Session } from '../types'
 
 interface SidebarProps {
@@ -63,9 +64,10 @@ export function Sidebar({
 
       {/* Footer */}
       <div className="border-t border-burgundy-200 pt-4 mt-4">
-        <button className="w-full text-sm text-burgundy-600 hover:text-burgundy-700 font-medium">
-          Settings
-        </button>
+        <Link to="/accounts" className="w-full flex items-center justify-center space-x-2 text-sm text-burgundy-600 hover:text-burgundy-700 font-medium">
+          <Settings className="w-4 h-4" />
+          <span>Settings</span>
+        </Link>
       </div>
     </div>
   )

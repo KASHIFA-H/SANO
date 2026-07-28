@@ -11,10 +11,12 @@ All authenticated staff:
 import uuid
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Query, Request, status
+from fastapi import APIRouter, Depends, Query, Request, status, WebSocket, WebSocketDisconnect
 from sqlalchemy.ext.asyncio import AsyncSession
+import json
 
 from app.core.dependencies import get_db, require_any_staff
+from app.modules.monitoring.websockets.connection_manager import manager
 from app.modules.monitoring.schemas.behavior_schemas import (
     BehaviorEventListResponse,
     BehaviorEventRequest,
@@ -110,3 +112,38 @@ async def list_events(
         message="Events retrieved.",
         request_id=getattr(request.state, "request_id", None),
     )
+
+
+# -------------------------------------------------------
+# WS /ws/{website_id} — Client SDK Connection
+# -------------------------------------------------------
+
+@router.websocket("/ws/{website_id}")
+async def websocket_client_endpoint(websocket: WebSocket, website_id: str):
+    await manager.connect_client(websocket, website_id)
+    try:
+        while True:
+            data = await websocket.receive_text()
+            try:
+                event_data = json.loads(data)
+                event_type = event_data.get("type", "unknown")
+                manager.record_event(website_id, event_type)
+            except json.JSONDecodeError:
+                pass
+    except WebSocketDisconnect:
+        manager.disconnect_client(websocket, website_id)
+
+
+# -------------------------------------------------------
+# WS /dashboard/ws/{website_id} — Dashboard Connection
+# -------------------------------------------------------
+
+@router.websocket("/dashboard/ws/{website_id}")
+async def websocket_dashboard_endpoint(websocket: WebSocket, website_id: str):
+    await manager.connect_dashboard(websocket, website_id)
+    try:
+        while True:
+            # We don't expect messages from dashboard, just keep connection open
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        manager.disconnect_dashboard(websocket, website_id)

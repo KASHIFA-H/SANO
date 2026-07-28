@@ -37,6 +37,7 @@ from app.modules.monitoring.models.behavior_event import BehaviorEvent  # noqa: 
 from app.modules.monitoring.models.session_context import SessionContext  # noqa: F401
 from app.modules.knowledge.models.knowledge_document import KnowledgeDocument  # noqa: F401
 from app.modules.notifications.models.notification import Notification  # noqa: F401
+from app.modules.websites.models.website import Website  # noqa: F401
 
 # Configure root logger immediately at import time
 configure_root_logger()

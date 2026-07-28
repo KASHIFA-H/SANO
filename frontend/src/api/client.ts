@@ -22,9 +22,22 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      localStorage.removeItem('auth_token')
-      window.location.href = '/login'
+    const isLoginEndpoint = error.config?.url?.includes('/auth/login')
+    if (error.response?.status === 401 && !isLoginEndpoint) {
+      // Only clear and redirect if there's no token (truly unauthenticated)
+      // Don't redirect on every 401 — backend API errors can trigger this
+      const token = localStorage.getItem('auth_token')
+      if (!token) {
+        window.location.href = '/login'
+      } else {
+        // Token exists but request failed — likely expired or endpoint-specific
+        // Only redirect if it's the session list (core auth check)
+        if (error.config?.url?.includes('/sessions/') || error.config?.url?.includes('/sessions?')) {
+          localStorage.removeItem('auth_token')
+          localStorage.removeItem('sano_user')
+          window.location.href = '/login'
+        }
+      }
     }
     return Promise.reject(error)
   }

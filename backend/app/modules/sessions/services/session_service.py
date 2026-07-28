@@ -143,6 +143,17 @@ class SessionService:
         logger.info(f"Session {session_id} closed by {current_user.username}")
         return SessionResponse.from_orm(updated)
 
+    async def delete_session(
+        self, session_id: uuid.UUID, current_user: User
+    ) -> None:
+        session = await self._repo.get_by_id(session_id)
+        if not session:
+            raise NotFoundError(f"Session {session_id} not found.")
+        self._assert_access(session, current_user)
+
+        await self._repo.delete(session)
+        logger.info(f"Session {session_id} deleted by {current_user.username}")
+
     # -------------------------------------------------------
     # Messages
     # -------------------------------------------------------

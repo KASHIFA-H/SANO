@@ -26,6 +26,11 @@ from app.modules.escalation.models.escalation import Escalation  # noqa
 from app.modules.pii.models.pii_masking_record import PIIMaskingRecord  # noqa
 from app.modules.integrations.models.integration_record import IntegrationRecord  # noqa
 from app.modules.analytics.models.audit_log import AuditLog  # noqa
+from app.modules.monitoring.models.behavior_event import BehaviorEvent  # noqa
+from app.modules.monitoring.models.session_context import SessionContext  # noqa
+from app.modules.knowledge.models.knowledge_document import KnowledgeDocument  # noqa
+from app.modules.notifications.models.notification import Notification  # noqa
+from app.modules.websites.models.website import Website  # noqa
 
 from app.core.config import settings
 from app.core.security import hash_password

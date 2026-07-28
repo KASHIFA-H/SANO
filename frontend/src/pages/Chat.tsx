@@ -4,8 +4,10 @@ import { ChatInterface } from '../components/ChatInterface'
 import { useAppStore } from '../store/useAppStore'
 import { messageService, sessionService } from '../api/services'
 import { Session, Message } from '../types'
+import { useAuth } from '../context/AuthContext'
 
 export function Chat() {
+  const { user } = useAuth()
   const {
     sessions,
     currentSession,
@@ -23,12 +25,14 @@ export function Chat() {
   }, [])
 
   const loadSessions = async () => {
+    if (!user) return
     try {
       setLoading(true)
-      const res = await sessionService.getAll()
-      setSessions(res.data)
-      if (res.data.length > 0) {
-        setCurrentSession(res.data[0])
+      const res = await sessionService.getAll(user.id)
+      const sessionData = res.data.data?.items || res.data || []
+      setSessions(sessionData)
+      if (sessionData.length > 0) {
+        handleSelectSession(sessionData[0].id)
       }
     } catch (error) {
       console.error('Failed to load sessions:', error)
@@ -38,13 +42,16 @@ export function Chat() {
   }
 
   const handleNewSession = async () => {
+    if (!user) return
     try {
       const res = await sessionService.create({
-        title: `Chat ${new Date().toLocaleString()}`,
-        messages: []
+        channel: 'web',
+        customer_id: user.id
       })
-      addSession(res.data)
-      setCurrentSession(res.data)
+      const sessionData = res.data.data || res.data
+      const fullSession = { ...sessionData, messages: [] }
+      addSession(fullSession)
+      setCurrentSession(fullSession)
     } catch (error) {
       console.error('Failed to create session:', error)
     }
@@ -54,7 +61,18 @@ export function Chat() {
     try {
       setLoading(true)
       const res = await sessionService.getOne(id)
-      setCurrentSession(res.data)
+      const sessionData = res.data.data || res.data
+      
+      const historyRes = await messageService.getHistory(id)
+      const messagesData = historyRes.data.data?.items || historyRes.data || []
+      const formattedMessages = messagesData.map((msg: any) => ({
+        id: msg.id,
+        content: msg.content,
+        role: msg.sender === 'customer' ? 'user' : 'assistant',
+        timestamp: msg.sent_at || msg.created_at
+      }))
+
+      setCurrentSession({ ...sessionData, messages: formattedMessages })
     } catch (error) {
       console.error('Failed to load session:', error)
     } finally {
@@ -80,6 +98,7 @@ export function Chat() {
 
     try {
       setLoading(true)
+      // Display user message instantly
       const newUserMessage: Message = {
         id: Date.now().toString(),
         content,
@@ -88,10 +107,20 @@ export function Chat() {
       }
       addMessage(newUserMessage)
 
-      const res = await messageService.send(currentSession.id, content)
+      // 1. Save user message to database
+      await messageService.send(currentSession.id, content, 'customer')
+
+      // 2. Get AI response from SANO backend
+      const botRes = await messageService.getBotResponse(currentSession.id, content)
+      const aiText = botRes.data?.response || 'I apologize, I had trouble understanding that.'
+
+      // 3. Save AI response to database
+      await messageService.send(currentSession.id, aiText, 'system')
+
+      // 4. Display AI message
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
-        content: res.data.message,
+        content: aiText,
         role: 'assistant',
         timestamp: new Date().toISOString()
       }
