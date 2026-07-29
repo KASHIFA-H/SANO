@@ -96,3 +96,15 @@ async def track_event(website_id: str, event_in: BehaviorEventCreate, db: AsyncS
         message = "It looks like you're searching for something. Can I help you find it?"
         
     return {"status": "success", "action": action, "message": message}
+
+@router.delete("/{website_id}")
+async def delete_website(website_id: str, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Website).where(Website.website_id == website_id))
+    website = result.scalar_one_or_none()
+    if not website:
+        raise HTTPException(status_code=404, detail="Website not found")
+        
+    await db.delete(website)
+    await db.commit()
+    return {"status": "success", "message": "Website deleted successfully"}
+

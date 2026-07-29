@@ -1,6 +1,6 @@
 import { useAuth } from '../context/AuthContext'
 import { Link } from 'react-router-dom'
-import { User, Settings, Shield, Bell, Check } from 'lucide-react'
+import { User, Settings, Shield, Bell, Check, Globe } from 'lucide-react'
 import { useState } from 'react'
 
 export function Accounts() {
@@ -186,6 +186,41 @@ export function Accounts() {
                    <option value="light">Light Mode</option>
                    <option value="dark">Dark Mode</option>
                  </select>
+               </div>
+             </div>
+           </div>
+           
+           {/* Admin Perks / System Configuration */}
+           <div className="bg-gradient-to-r from-burgundy-900 to-burgundy-800 p-6 sm:p-8 rounded-2xl shadow-lg border border-burgundy-700 text-white">
+             <div className="flex items-center space-x-3 mb-6 pb-4 border-b border-burgundy-700">
+               <div className="p-2 bg-burgundy-700 text-white rounded-lg">
+                 <Shield className="w-5 h-5" />
+               </div>
+               <h3 className="font-semibold text-lg">Admin Perks & Configuration</h3>
+             </div>
+             
+             <div className="space-y-4 text-burgundy-100">
+               <p className="text-sm">As a SANO Administrator, you have exclusive access to these system-wide perks and operations:</p>
+               
+               <div className="grid sm:grid-cols-2 gap-4 mt-4">
+                 <div className="bg-burgundy-800/50 p-4 rounded-xl border border-burgundy-700">
+                   <h4 className="font-medium text-white mb-1 flex items-center"><User className="w-4 h-4 mr-2" /> User Management</h4>
+                   <p className="text-xs">Create, suspend, or promote Agent and Manager accounts across the platform.</p>
+                 </div>
+                 <div className="bg-burgundy-800/50 p-4 rounded-xl border border-burgundy-700">
+                   <h4 className="font-medium text-white mb-1 flex items-center"><Globe className="w-4 h-4 mr-2" /> Global API Access</h4>
+                   <p className="text-xs">Unrestricted rate limits for data ingestion and real-time behavioral event streaming.</p>
+                 </div>
+                 <div className="bg-burgundy-800/50 p-4 rounded-xl border border-burgundy-700">
+                   <h4 className="font-medium text-white mb-1 flex items-center"><Settings className="w-4 h-4 mr-2" /> LLM Configuration</h4>
+                   <p className="text-xs">Hot-swap AI models (GPT-4 / Claude) and tweak temperature/system prompts live.</p>
+                 </div>
+               </div>
+               
+               <div className="mt-6 pt-4 border-t border-burgundy-700 flex justify-end">
+                 <button className="bg-white text-burgundy-900 px-6 py-2 rounded-lg font-medium hover:bg-gray-100 transition-smooth text-sm">
+                   Open Admin Portal (Coming Soon)
+                 </button>
                </div>
              </div>
            </div>

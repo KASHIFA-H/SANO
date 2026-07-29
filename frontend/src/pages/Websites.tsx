@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { Server, Plus, Globe, Activity, CheckCircle, RefreshCcw } from 'lucide-react'
+import { Server, Plus, Globe, Activity, CheckCircle, RefreshCcw, Code, Trash2, X } from 'lucide-react'
 import apiClient from '../api/client'
 
 export function Websites() {
@@ -8,6 +8,7 @@ export function Websites() {
   const [loading, setLoading] = useState(true)
   const [showAdd, setShowAdd] = useState(false)
   const [newSite, setNewSite] = useState({ name: '', url: '' })
+  const [showScriptModal, setShowScriptModal] = useState<any>(null)
 
   useEffect(() => {
     fetchWebsites()
@@ -27,13 +28,48 @@ export function Websites() {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
     try {
-      await apiClient.post('/api/v1/websites/', newSite)
+      const res = await apiClient.post('/api/v1/websites/', newSite)
       setShowAdd(false)
       setNewSite({ name: '', url: '' })
+      fetchWebsites()
+      setShowScriptModal(res.data)
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  const handleDisconnect = async (websiteId: str) => {
+    if (!confirm("Are you sure you want to disconnect and delete this website?")) return;
+    try {
+      await apiClient.delete(`/api/v1/websites/${websiteId}`)
       fetchWebsites()
     } catch (e) {
       console.error(e)
     }
+  }
+
+  const getSnippet = (websiteId: str) => {
+    return `<!-- SANO Chatbot Embed -->
+<script src="/sano-widget.js"></script>
+<script>
+  window.SANOChatbot.init({
+    websiteId: '${websiteId}',
+    apiUrl: 'http://localhost:8000/api/v1',
+    primaryColor: '#c41f6e',
+    logoUrl: 'http://localhost:3000/sano-logo.png'
+  });
+</script>
+
+<!-- Live Analytics Engine -->
+<script>
+  (function(window, document, websiteId) {
+    let ws = new WebSocket(\`ws://localhost:8000/api/v1/monitoring/ws/\${websiteId}\`);
+    ws.onopen = () => ws.send(JSON.stringify({ type: "page_view", path: window.location.pathname }));
+    document.addEventListener("click", (e) => {
+      if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "click", x: e.clientX, y: e.clientY }));
+    });
+  })(window, document, "${websiteId}");
+</script>`
   }
 
   return (
@@ -91,15 +127,30 @@ export function Websites() {
               <h3 className="text-xl font-bold text-gray-900 mb-1">{site.name}</h3>
               <p className="text-sm text-gray-500 mb-4">{site.url}</p>
               
-              <div className="bg-gray-50 rounded-lg p-3 mb-4">
-                <p className="text-xs text-gray-500 mb-1">SDK Website ID</p>
-                <code className="text-sm text-burgundy-600 font-mono select-all block break-all">{site.website_id}</code>
+              <div className="bg-gray-50 rounded-lg p-3 mb-4 flex justify-between items-center">
+                <div>
+                  <p className="text-xs text-gray-500 mb-1">SDK Website ID</p>
+                  <code className="text-sm text-burgundy-600 font-mono select-all block break-all">{site.website_id}</code>
+                </div>
+                <button 
+                  onClick={() => setShowScriptModal(site)}
+                  className="p-2 bg-white rounded border border-gray-200 hover:bg-gray-50 text-gray-600"
+                  title="View JS Script"
+                >
+                  <Code className="w-4 h-4" />
+                </button>
               </div>
 
               <div className="flex justify-between items-center mt-6 pt-4 border-t border-gray-100">
                 <Link to={`/analytics/${site.website_id}`} className="text-burgundy-600 font-medium hover:text-burgundy-700 flex items-center gap-1 text-sm">
                   <Activity className="w-4 h-4" /> Live Analytics
                 </Link>
+                <button 
+                  onClick={() => handleDisconnect(site.website_id)}
+                  className="text-red-500 hover:text-red-700 flex items-center gap-1 text-sm font-medium"
+                >
+                  <Trash2 className="w-4 h-4" /> Disconnect
+                </button>
               </div>
             </div>
           ))}
@@ -108,6 +159,45 @@ export function Websites() {
               No websites connected yet. Register one to get started!
             </div>
           )}
+        </div>
+      )}
+
+      {/* Script Modal */}
+      {showScriptModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-xl font-bold font-serif text-gray-900">Your Tracking Script</h3>
+              <button onClick={() => setShowScriptModal(null)} className="text-gray-400 hover:text-gray-600">
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+            
+            <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
+              <p className="text-sm text-green-800">
+                <strong>Website Registered Successfully!</strong><br />
+                Copy the code below and paste it directly into the <code>&lt;head&gt;</code> or <code>&lt;body&gt;</code> of your website's HTML to instantly connect it to Sano.
+              </p>
+            </div>
+
+            <div className="bg-gray-900 rounded-xl p-4 overflow-x-auto">
+              <pre className="text-sm text-gray-300 font-mono">
+                {getSnippet(showScriptModal.website_id)}
+              </pre>
+            </div>
+
+            <div className="mt-6 flex justify-end">
+              <button 
+                onClick={() => {
+                  navigator.clipboard.writeText(getSnippet(showScriptModal.website_id));
+                  alert("Script copied to clipboard!");
+                }}
+                className="btn-burgundy"
+              >
+                Copy to Clipboard
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

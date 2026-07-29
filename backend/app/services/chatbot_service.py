@@ -38,16 +38,20 @@ class SANOChatbot:
         self.model = os.getenv("LLM_MODEL", "llama3")
         self.provider = os.getenv("LLM_PROVIDER", "openai")
         
-        if self.provider == "ollama":
-            self.client = OpenAI(
-                api_key="ollama", 
-                base_url="http://localhost:11434/v1"
-            )
-        elif self.api_key:
-            self.client = OpenAI(api_key=self.api_key)
-        else:
+        try:
+            if self.provider == "ollama" or self.api_key == "ollama":
+                self.client = OpenAI(
+                    api_key="ollama", 
+                    base_url="http://localhost:11434/v1"
+                )
+            elif self.api_key:
+                self.client = OpenAI(api_key=self.api_key)
+            else:
+                self.client = None
+                logger.warning("No LLM_API_KEY found in environment variables. Chatbot will use fallback responses.")
+        except Exception as e:
+            logger.error(f"Failed to initialize OpenAI client: {e}")
             self.client = None
-            logger.warning("No LLM_API_KEY found in environment variables. Chatbot will use fallback responses.")
 
     def get_response(self, user_message: str, context: Dict[str, Any]) -> Dict[str, Any]:
         """
@@ -56,9 +60,21 @@ class SANOChatbot:
         if not self.client:
             return self._get_fallback_response(user_message, context)
             
+        lower_msg = user_message.lower()
+        if "what is sano" in lower_msg or "who are you" in lower_msg or "what do you do" in lower_msg:
+            return {
+                'response': "Hi there! SANO stands for SENTIENCE-AWARE NEURAL ORCHESTRATOR. I am an advanced AI assistant designed to seamlessly integrate into any platform. I provide sentience-aware, intelligent customer support, behavioral tracking, and smart interactions.",
+                'followUp': "How can I help you today?",
+                'intent': IntentType.GENERAL,
+                'relatedTopics': ['About Us', 'Features'],
+                'confidence': 1.0,
+                'timestamp': datetime.utcnow().isoformat(),
+            }
+            
         system_prompt = f"""
-You are the SANO AI Assistant for an e-commerce platform.
-Your goal is to provide extremely helpful, empathetic, and concise customer support.
+You are the SANO (Sentience-Aware Neural Orchestrator) AI Assistant.
+Your goal is to provide extremely helpful, empathetic, and concise support.
+You are currently deployed on NovaCart (an e-commerce platform), but you also help users understand how to integrate SANO into their own websites.
 You have access to the user's real-time behavioral context. Use it to personalize your response.
 
 USER CONTEXT:
@@ -68,6 +84,7 @@ USER CONTEXT:
 - User Segment: {context.get('userSegment', 'regular')}
 
 KNOWLEDGE BASE SUMMARY:
+- SANO Integration: SANO provides a live analytics engine and an embeddable chat widget. You can connect your website by registering it on the SANO dashboard and injecting the script tag.
 - Shipping: Standard (5-7 days) is free over $50. Express (2-3 days).
 - Returns: 30-day return policy. Items must be unused. Free return shipping.
 - Payment: We accept major credit cards, PayPal, Apple Pay, Google Pay.
@@ -111,6 +128,20 @@ OUTPUT MUST BE VALID JSON.
 
     def _get_fallback_response(self, user_message: str, context: Dict[str, Any]) -> Dict[str, Any]:
         """Fallback response if OpenAI fails or is not configured"""
+        
+        # Determine if this is a general greeting or specific query
+        lower_msg = user_message.lower()
+        
+        if "what is sano" in lower_msg or "who are you" in lower_msg or "what do you do" in lower_msg:
+            return {
+                'response': "Hi there! SANO stands for Simplified Artificial Narrator for Online - it's me, an AI assistant designed to help you with any questions or concerns you may have about our e-commerce platform. I'm here to provide you with fast and friendly support.",
+                'followUp': "How can I help you today?",
+                'intent': IntentType.GENERAL,
+                'relatedTopics': ['About Us', 'Features'],
+                'confidence': 0.9,
+                'timestamp': datetime.utcnow().isoformat(),
+            }
+            
         return {
             'response': "Hello! I am Sano. Our AI services are currently undergoing maintenance, but our support team is available to help!",
             'followUp': "Would you like me to connect you to a human agent?",

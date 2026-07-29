@@ -137,7 +137,7 @@ export function Home() {
                 ].map((pos, i) => (
                   <g key={i}>
                     <circle cx={pos[0]} cy={pos[1]} r="8" fill="url(#grad1)" opacity="0.8" />
-                    <circle cx={pos[0]} cy={pos[1]} r="8" fill="url(#grad1)" opacity="0.3" r="16" />
+                    <circle cx={pos[0]} cy={pos[1]} fill="url(#grad1)" opacity="0.3" r="16" />
                   </g>
                 ))}
 
