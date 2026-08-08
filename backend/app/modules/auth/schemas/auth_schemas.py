@@ -31,6 +31,13 @@ class LoginRequest(BaseModel):
     )
 
 
+class SignupRequest(BaseModel):
+    """Payload for creating a new user account."""
+    name: str = Field(..., min_length=2, max_length=100, description="Full Name")
+    email: EmailStr = Field(..., description="Email address")
+    password: str = Field(..., min_length=8, max_length=128, description="Account password")
+
+
 class RefreshTokenRequest(BaseModel):
     """Carries the refresh token to obtain a new access token."""
     refresh_token: str = Field(..., description="Valid refresh token")

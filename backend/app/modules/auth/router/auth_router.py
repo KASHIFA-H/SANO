@@ -23,6 +23,7 @@ from app.modules.auth.schemas.auth_schemas import (
     RefreshTokenRequest,
     TokenResponse,
     UserProfileResponse,
+    SignupRequest,
 )
 from app.modules.auth.services.auth_service import AuthService
 from app.schemas.response import SANOResponse
@@ -53,6 +54,31 @@ async def login(
     return SANOResponse.ok(
         data=result,
         message="Login successful.",
+        request_id=getattr(request.state, "request_id", None),
+    )
+
+
+# -------------------------------------------------------
+# POST /signup
+# -------------------------------------------------------
+
+@router.post(
+    "/signup",
+    response_model=SANOResponse[LoginResponse],
+    status_code=status.HTTP_201_CREATED,
+    summary="Signup — create a new user account",
+    description="Register a new user and return JWT access + refresh tokens.",
+)
+async def signup(
+    data: SignupRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+):
+    service = AuthService(db)
+    result = await service.signup(data)
+    return SANOResponse.ok(
+        data=result,
+        message="Account created successfully.",
         request_id=getattr(request.state, "request_id", None),
     )
 

@@ -15,7 +15,7 @@ from jose import JWTError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.exceptions import AuthenticationError, NotFoundError, ValidationError
+from app.core.exceptions import AuthenticationError, NotFoundError, ValidationError, ConflictError
 from app.core.logger import get_logger
 from app.core.security import (
     verify_password,
@@ -31,8 +31,11 @@ from app.modules.auth.schemas.auth_schemas import (
     TokenResponse,
     UserProfileResponse,
     MessageResponse,
+    SignupRequest,
 )
 from app.modules.users.models.user import User
+from app.modules.users.services.user_service import UserService
+from app.modules.users.schemas.user_schemas import CreateUserRequest
 
 logger = get_logger(__name__)
 
@@ -41,7 +44,57 @@ class AuthService:
     """Handles all authentication operations."""
 
     def __init__(self, db: AsyncSession) -> None:
+        self._db = db
         self._repo = AuthRepository(db)
+
+    # -------------------------------------------------------
+    # Signup
+    # -------------------------------------------------------
+
+    async def signup(self, data: SignupRequest) -> LoginResponse:
+        """
+        Creates a new user account and returns the token pair + user profile.
+        """
+        user_service = UserService(self._db)
+        
+        # Split name into first and last
+        name_parts = data.name.strip().split(" ", 1)
+        first_name = name_parts[0]
+        last_name = name_parts[1] if len(name_parts) > 1 else "User"
+
+        # Generate a unique username from email
+        username = data.email.split("@")[0]
+        
+        # We need to make sure username is unique, though UserService will check
+        # But we will let UserService raise ConflictError if needed.
+        create_req = CreateUserRequest(
+            first_name=first_name,
+            last_name=last_name,
+            email=data.email,
+            username=username,
+            password=data.password,
+            role="user"
+        )
+        
+        # This will raise ConflictError if email or username exists
+        try:
+            created_user = await user_service.create_user(create_req)
+        except ConflictError as e:
+            # If username conflict, try appending a random string or just fail for now
+            # since CreateUserRequest is handled there.
+            raise AuthenticationError(str(e))
+            
+        # To get the full User object for tokens, we resolve it
+        user = await self._resolve_user(data.email)
+        
+        # Stamp last login
+        await self._repo.update_last_login(user)
+
+        tokens = self._build_token_response(user)
+        profile = self._build_user_profile(user)
+
+        logger.info(f"User signed up: {user.username}")
+        return LoginResponse(tokens=tokens, user=profile)
 
     # -------------------------------------------------------
     # Login

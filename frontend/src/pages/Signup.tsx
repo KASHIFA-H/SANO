@@ -38,8 +38,8 @@ export function Signup() {
     setLoading(true)
     setError('')
     try {
-      const response = await authService.signup({ email: formData.email, password: formData.password })
-      if (response.data.success) {
+      const response = await authService.signup({ name: formData.name, email: formData.email, password: formData.password })
+      if (response.data.success || response.status === 201 || response.status === 200) {
         alert("Account created successfully! Please login.")
         navigate('/login')
       }
